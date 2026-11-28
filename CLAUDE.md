@@ -1,22 +1,24 @@
 # CLAUDE.md
 
-> Claude Code용 진입점 파일입니다. 실제 규칙과 작업 절차는 도구에 종속되지 않는 공통 문서로 분리되어 있습니다.
-> 프로젝트 메타데이터(Service Name, Goal, Tech Stack, Key Commands)는 [`docs/rules.md`](docs/rules.md)에서 채우고 관리합니다.
+> Claude Code 진입점입니다. 아래 두 문서를 **다른 어떤 지시보다 우선해서** 따릅니다.
+> 두 문서가 충돌하면 `docs/rules.md`가 우선합니다.
 
-## 반드시 따를 공통 규칙
-
-아래 문서는 Claude Code가 이 파일을 읽을 때 함께 불러옵니다. (언어, Git & Branch 전략, 안전 수칙 포함)
+@AGENTS.md
 
 @docs/rules.md
 
-## 스킬 매뉴얼
-
-| 상황 | 매뉴얼 | Claude Code에서 실행 |
-| --- | --- | --- |
-| 명세서 기반 구현 (계획 → 승인 → 구현 → 기록) | [`skills/implement.md`](skills/implement.md) | `/spec docs/specs/NNN-기능명.md` |
-| 리서치 · 브레인스토밍 · 명세서 초안 | [`skills/research.md`](skills/research.md) | "`skills/research.md`에 따라 진행해 줘" |
-
 ## Claude Code 전용 설정
 
-- 권한(allow / ask / deny): [`.claude/settings.json`](.claude/settings.json)
-- 슬래시 명령어: [`.claude/commands/spec.md`](.claude/commands/spec.md) → `skills/implement.md`를 실행하는 래퍼
+| 파일 | 역할 |
+| --- | --- |
+| [`.claude/commands/spec.md`](.claude/commands/spec.md) | `/spec` — 새 명세서 생성 또는 명세서 기반 구현 시작 |
+| [`.claude/skills/implement/SKILL.md`](.claude/skills/implement/SKILL.md) | 구현 스킬: 계획 → 승인 → 구현 → 검증 → 아카이브 |
+| [`.claude/skills/research/SKILL.md`](.claude/skills/research/SKILL.md) | 설계 스킬 (웹 Gemini용, Claude Code는 요청 시에만 사용) |
+| [`.claude/settings.json`](.claude/settings.json) | 권한 (allow / ask / deny) |
+
+## 사용법
+
+```text
+/spec 사용자-로그인                           # docs/specs/active/NNN-사용자-로그인.md 생성
+/spec docs/specs/active/003-user-login.md    # 명세서 기반 구현 시작
+```
