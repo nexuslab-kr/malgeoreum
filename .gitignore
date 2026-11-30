@@ -23,6 +23,16 @@ venv/
 dist/
 build/
 
+# ===== Next.js / Vercel =====
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# ===== Supabase =====
+supabase/.temp/
+
 # ===== OS =====
 .DS_Store
 Thumbs.db
