@@ -1,103 +1,56 @@
-# ai-workflow-templates
+# 말걸음 (Malgeoreum)
 
-특정 AI 도구에 종속되지 않는 **Spec-Driven AI 개발**용 GitHub 템플릿 레포지토리입니다.
-규칙(`docs/rules.md`)과 스킬 매뉴얼(`skills/`)을 공통 문서로 두고, Gemini CLI·Claude Code 같은 각 도구는 얇은 진입점 파일로 이 문서를 참조합니다.
+아이의 언어 발달을 돕는 보호자용 가정 학습 서비스입니다.
+디지털 교구로 아이와 함께 놀고, 놀이 기록을 리포트로 확인해 치료실·학교에 전달할 수 있습니다.
 
-## 구성
+> ⚠️ **비진단 원칙:** 말걸음은 아동의 발달·언어 상태를 진단하거나 평가하지 않습니다.
+> 기록과 리포트는 참고 자료이며 전문가의 판단을 대신하지 않습니다.
 
-### 공통 (도구 독립)
+## 현재 상태
 
-| 파일 | 역할 |
+**프로토타입 단계**입니다. 서버 없이 브라우저에서만 동작하며, 계정과 학습 기록은 그 브라우저에만 저장됩니다.
+
+| 기능 | 상태 |
 | --- | --- |
-| [`docs/rules.md`](docs/rules.md) | 프로젝트 공통 규칙: 메타데이터, 언어, Git & Branch, 안전 수칙 |
-| [`skills/research.md`](skills/research.md) | 스킬: 리서치 · 브레인스토밍 · 명세서 초안 작성 |
-| [`skills/implement.md`](skills/implement.md) | 스킬: 명세서 기반 계획 → 승인 → 구현 → 기록 |
-| [`docs/specs/000-template.md`](docs/specs/000-template.md) | 기능 구현 명세서 표준 양식 (7개 섹션) |
-| [`.gitignore`](.gitignore) | 민감 정보, 의존성, IDE 임시 파일 제외 |
+| 디지털 교구 30종 (분류하기 · 듣고 고르기 · 짝짓기) | 프로토타입 |
+| 맞춤 교구 만들기 | 프로토타입 |
+| 학습 리포트, 전문가 공유 | 프로토타입 |
+| 집중 환경 분석, 목소리 설정, 아이 프로필 | 프로토타입 |
+| AI 가이드 | 준비된 답변만 제공 (AI 미연동) |
+| 서버 · DB · 실제 인증 | 미구현 |
 
-### 도구별 진입점
+> 프로토타입은 빌드된 파일만 있고 원본 소스는 저장소에 없습니다.
+> 화면에는 서비스명이 "NEXUS LAB"으로 표시됩니다.
 
-| 파일 | 역할 |
-| --- | --- |
-| [`AGENTS.md`](AGENTS.md) | 범용 진입점: Codex, Cursor 등 `AGENTS.md`를 읽는 도구용 (규칙·스킬 안내) |
-| [`CLAUDE.md`](CLAUDE.md) | Claude Code 진입점: `docs/rules.md` 불러오기, 스킬 안내 |
-| [`.claude/commands/spec.md`](.claude/commands/spec.md) | `/spec` 슬래시 명령어: `skills/implement.md` 실행 래퍼 |
-| [`.claude/settings.json`](.claude/settings.json) | Claude Code 권한 (allow / ask / deny) |
-| [`.gemini/GEMINI.md`](.gemini/GEMINI.md) | Gemini CLI 진입점: `docs/rules.md` + `skills/research.md` 불러오기 |
+## 프로토타입 실행
 
-> `AGENTS.md`를 읽지 않는 다른 AI 도구를 쓸 때는 그 도구의 지침 파일에서 `docs/rules.md`와 필요한 `skills/*.md`를 읽도록 안내하면 됩니다.
+저장소를 내려받은 뒤 [`prototype/nexuslab/nexus-lab.html`](prototype/nexuslab/nexus-lab.html)을 브라우저로 엽니다. 설치할 것은 없습니다.
+로그인 화면의 **가입 없이 데모 계정으로 체험하기**를 누르면 됩니다.
 
-## 워크플로우
+실제 아동의 개인정보는 입력하지 마세요.
+
+## 폴더 구조
 
 ```text
-[리서치 담당 에이전트] skills/research.md → docs/specs/NNN-기능명.md 작성
-        ↓   (예: Gemini CLI)
-[구현 담당 에이전트] skills/implement.md → 계획 승인 → feat/NNN-기능명 브랜치에서 구현
-        ↓   (예: Claude Code `/spec docs/specs/NNN-기능명.md`)
-작업 브랜치 → dev (Squash and Merge) → main (일반 Merge)
+.
+├── prototype/nexuslab/   # 화면 프로토타입
+├── frontend/             # 정식 프론트엔드 (예정)
+├── supabase/             # DB · 인증 설정 (예정)
+├── docs/
+│   ├── rules.md          # 프로젝트 최우선 규칙
+│   ├── workflow.md       # AI 협업 워크플로우 안내
+│   └── specs/            # 기능 명세서
+├── .claude/              # Claude Code 설정 · 스킬
+├── AGENTS.md
+└── CLAUDE.md
 ```
 
----
+## 개발에 참여하기
 
-## 🚀 새 프로젝트 시작 가이드
+1. [`docs/rules.md`](docs/rules.md)를 먼저 읽습니다.
+2. `dev`에서 `feat/NNN-작업명` 형식의 브랜치를 만듭니다. (`feature/` 금지)
+3. 커밋 메시지는 한국어 `타입: 한 줄 요약` 형식입니다.
+4. PR은 `dev`로 보내고 Squash Merge합니다. `dev`에 직접 올리지 않습니다.
+5. `.env`와 API 키는 커밋하지 않습니다.
 
-GitHub에서 **`Use this template` → `Create a new repository`** 로 새 레포를 만든 뒤 아래 4단계를 진행하세요.
-
-### ✅ Step 1. 클론 및 `dev` 브랜치 생성
-
-```bash
-git clone https://github.com/<계정>/<새-레포>.git
-cd <새-레포>
-git checkout -b dev
-git push -u origin dev
-```
-
-- [ ] 로컬 클론 완료
-- [ ] `dev` 브랜치 생성 및 push 완료
-
-### ✅ Step 2. `docs/rules.md` 프로젝트 메타데이터 채우기
-
-- [ ] **Service Name**, **Goal**, **Tech Stack** 작성
-- [ ] **Key Commands** (Build / Test / Lint) 작성
-- [ ] 기술 스택에 맞게 `.claude/settings.json`의 `allow` 명령어 조정 (예: `pnpm`, `uv`, `go test`)
-- [ ] 필요하면 `.gitignore`에 스택별 항목 추가
-
-### ✅ Step 3. GitHub 저장소 설정
-
-- [ ] **Settings → General → Default branch**를 `dev`로 변경 (PR 기본 대상)
-- [ ] **Settings → General → Pull Requests**에서 `Allow squash merging`, `Allow merge commits` 활성화
-- [ ] **Settings → Branches**에서 `main`, `dev` 보호 규칙 추가 (직접 push 및 force push 금지)
-- [ ] `.env.example`에 필요한 환경 변수 **키 이름만** 기록 (실제 값은 절대 커밋 금지)
-
-### ✅ Step 4. 첫 명세서 작성 및 구현 시작
-
-1. 리서치 담당 에이전트(예: Gemini CLI)가 `skills/research.md`에 따라 기획·리서치를 진행하고 `docs/architecture.md`를 작성합니다.
-2. `docs/specs/000-template.md`를 복사해서 첫 명세서를 만듭니다.
-
-   ```bash
-   cp docs/specs/000-template.md docs/specs/001-기능명.md
-   ```
-
-3. 구현 담당 에이전트에게 `skills/implement.md`에 따라 구현을 맡깁니다.
-
-   ```text
-   # Claude Code
-   /spec docs/specs/001-기능명.md
-
-   # 그 밖의 도구
-   skills/implement.md에 따라 docs/specs/001-기능명.md를 구현해 줘
-   ```
-
-- [ ] `docs/architecture.md` 작성
-- [ ] `docs/specs/001-기능명.md` 작성 및 확정
-- [ ] 구현 스킬 실행 → 계획 승인 → `feat/001-기능명` 브랜치에서 구현
-- [ ] PR 생성 후 `dev`로 **Squash and Merge**
-
----
-
-## 핵심 규칙 요약
-
-- 커밋 메시지, 코드 주석, 브리핑은 **한국어**로 작성
-- 브랜치 접두사: `feat/`, `fix/`, `refactor/`, `docs/`, `chore/` (**`feature/` 사용 금지**)
-- 커밋 형식: `타입: 한 줄 요약` (마침표 생략)
-- `.env`, API 키 하드코딩 및 커밋 **절대 금지**
+명세서 작성부터 구현까지의 흐름은 [`docs/workflow.md`](docs/workflow.md)를 참고하세요.

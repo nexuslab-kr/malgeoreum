@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
 # ===== Node.js =====
 node_modules/
@@ -20,6 +22,16 @@ venv/
 # ===== 빌드 산출물 =====
 dist/
 build/
+
+# ===== Next.js / Vercel =====
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+
+# ===== Supabase =====
+supabase/.temp/
 
 # ===== OS =====
 .DS_Store
