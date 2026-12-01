@@ -228,7 +228,7 @@
 
 > 아래는 모두 **미구현 초안**입니다. 모든 항목은 인증이 필요하며(공유 리포트 조회 제외), 다른 보호자의 자원은 `404`로 응답합니다.
 
-교구의 생성 · 수정 · 삭제와 아동의 등록 · 수정은 DB에서 [백엔드만 가능](database.md#5-권한과-rls)합니다. 아래 API가 `service_role`로 쓰며, RLS를 우회하므로 소유자 확인을 직접 해야 합니다. 기본 교구는 이 API로 바꿀 수 없습니다.
+교구 · 리포트의 쓰기(공유 설정 포함)와 아동의 등록 · 수정은 DB에서 [백엔드만 가능](database.md#5-권한과-rls)합니다. 아래 API가 `service_role`로 쓰며, RLS를 우회하므로 소유자 확인을 직접 해야 합니다. 기본 교구는 이 API로 바꿀 수 없습니다.
 
 | Method | Path | 설명 | 주요 오류 | 가드레일 |
 | --- | --- | --- | --- | --- |
@@ -245,8 +245,9 @@
 | POST | `/api/v1/hints` | 힌트 생성 | 429, 502, 503 | 마스킹, 치환, 비진단 |
 | POST | `/api/v1/reports` | 보호자 리포트 생성 | 403, 429, 502, 503 | 동의 확인, 마스킹, 비진단 |
 | GET | `/api/v1/reports/{report_id}` | 리포트 조회 | 404 | |
-| POST | `/api/v1/reports/{report_id}/share` | 공유 링크 발급 | 404 | 만료 시각 필수 |
-| DELETE | `/api/v1/reports/{report_id}/share` | 공유 해제 | 404 | |
+| DELETE | `/api/v1/reports/{report_id}` | 리포트 삭제 | 404 | 소유자 확인 |
+| POST | `/api/v1/reports/{report_id}/share` | 공유 링크 발급 | 404 | 소유자 확인, 만료 시각 필수 |
+| DELETE | `/api/v1/reports/{report_id}/share` | 공유 해제 | 404 | 소유자 확인 |
 | GET | `/api/v1/shared-reports/{share_token}` | 공유 리포트 조회 (인증 없음) | 404, 410 | 식별 정보 최소화 |
 
 ### 4.1 요청 · 응답 초안

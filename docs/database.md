@@ -177,7 +177,7 @@ PK와 UNIQUE 제약의 인덱스는 따로 적지 않았습니다.
 | `toys` | 없음 | SELECT | `toys_select`: 기본 교구이거나 자신이 만든 교구 | 전체 |
 | `play_sessions` | 없음 | CRUD | `play_sessions_own`: 자기 아동의 세션 | 전체 |
 | `touch_logs` | 없음 | CRUD | `touch_logs_own`: 자기 세션의 기록. 쓰기는 볼 수 있는 교구만 | 전체 |
-| `parent_reports` | 없음 | CRUD | `parent_reports_own`: 자기 아동의 리포트 | 전체 |
+| `parent_reports` | 없음 | SELECT | `parent_reports_select_own`: 자기 아동의 리포트 | 전체 |
 | `media_cache` | 없음 | 없음 | 정책 없음 | 전체 |
 | `knowledge_chunks` | 없음 | 없음 | 정책 없음 | 전체 |
 
@@ -187,6 +187,7 @@ PK와 UNIQUE 제약의 인덱스는 따로 적지 않았습니다.
 | --- | --- | --- |
 | `toys` | 생성 · 수정 · 삭제 | `created_by`가 로그인한 보호자, 교구 구조와 금지어 |
 | `children` | 등록 · 수정 | `guardian_id`가 로그인한 보호자, 필수 동의 |
+| `parent_reports` | 생성 · 수정 · 삭제 · 공유 설정 | 자기 아동의 리포트, 본문의 비진단 원칙, 공유 만료 시각 |
 
 - `authenticated`에는 위 동작의 권한과 정책이 없습니다.
 - 보호자는 자기 아동을 직접 삭제할 수 있으며, 세션 · 로그 · 리포트가 함께 삭제됩니다.
@@ -195,7 +196,7 @@ PK와 UNIQUE 제약의 인덱스는 따로 적지 않았습니다.
 **주의**
 
 - `service_role`은 RLS를 우회합니다. 백엔드가 이 키를 쓸 때는 소유자 확인을 직접 해야 합니다.
-- `guardians`, `play_sessions`, `touch_logs`, `parent_reports`는 보호자가 Supabase API로 직접 쓸 수 있으며, 이때 백엔드 검증(리포트의 비진단 확인 등)을 거치지 않습니다. 연동 전에 쓰기 경로를 정해야 합니다.
+- `guardians`, `play_sessions`, `touch_logs`는 보호자가 Supabase API로 직접 쓸 수 있으며, 이때 백엔드 검증을 거치지 않습니다. 예를 들어 DB는 `wrong_pattern_json`의 항목 구조를 검사하지 않습니다. 연동 전에 쓰기 경로를 정해야 합니다.
 
 ## 6. 마이그레이션 불변 원칙
 
