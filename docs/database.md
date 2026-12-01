@@ -173,24 +173,23 @@ PK와 UNIQUE 제약의 인덱스는 따로 적지 않았습니다.
 | --- | --- | --- | --- | --- |
 | `guardians` | 없음 | CRUD | `guardians_own`: `id = auth.uid()` | 전체 |
 | `children` | 없음 | CRUD | `children_own`: `guardian_id = auth.uid()` | 전체 |
-| `toys` | 없음 | CRUD | 아래 4개 | 전체 |
+| `toys` | 없음 | SELECT | `toys_select`: 기본 교구이거나 자신이 만든 교구 | 전체 |
 | `play_sessions` | 없음 | CRUD | `play_sessions_own`: 자기 아동의 세션 | 전체 |
 | `touch_logs` | 없음 | CRUD | `touch_logs_own`: 자기 세션의 기록. 쓰기는 볼 수 있는 교구만 | 전체 |
 | `parent_reports` | 없음 | CRUD | `parent_reports_own`: 자기 아동의 리포트 | 전체 |
 | `media_cache` | 없음 | 없음 | 정책 없음 | 전체 |
 | `knowledge_chunks` | 없음 | 없음 | 정책 없음 | 전체 |
 
-| `toys` 정책 | 동작 | 조건 |
-| --- | --- | --- |
-| `toys_select` | SELECT | 기본 교구이거나 자신이 만든 교구 |
-| `toys_insert_own` | INSERT | 맞춤 교구이고 생성자가 자신 |
-| `toys_update_own` | UPDATE | 변경 전후 모두 자신의 맞춤 교구 |
-| `toys_delete_own` | DELETE | 자신의 맞춤 교구 |
+**교구 쓰기**
+
+- `toys`의 생성 · 수정 · 삭제는 `service_role`만 할 수 있습니다. `authenticated`에는 쓰기 권한과 쓰기 정책이 없습니다.
+- 백엔드는 교구 구조와 금지어를 검증한 뒤 저장하고, `created_by`가 로그인한 보호자인지 직접 확인합니다.
+- 보호자 탈퇴에 따른 맞춤 교구의 연쇄 삭제는 이 권한과 관계없이 동작합니다.
 
 **주의**
 
 - `service_role`은 RLS를 우회합니다. 백엔드가 이 키를 쓸 때는 소유자 확인을 직접 해야 합니다.
-- 보호자가 Supabase API로 직접 쓰면 백엔드의 교구 구조 · 금지어 검증과 동의 시각 검증을 거치지 않습니다. 연동 전에 쓰기 경로를 정해야 합니다.
+- 교구 외의 테이블은 보호자가 Supabase API로 직접 쓸 수 있으며, 이때 백엔드의 동의 시각 검증을 거치지 않습니다. 연동 전에 쓰기 경로를 정해야 합니다.
 
 ## 6. 마이그레이션 불변 원칙
 

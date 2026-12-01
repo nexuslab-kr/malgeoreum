@@ -47,7 +47,7 @@
 | 401 | `UNAUTHORIZED` | 토큰 없음 · 만료 | 계획 |
 | 403 | `CONSENT_REQUIRED` | 필수 동의 없음 (`ConsentError`) | 계획 |
 | 404 | `NOT_FOUND` | 없거나 접근할 수 없는 자원 | 계획 |
-| 409 | `CONFLICT` | 같은 세션 · 순번의 중복 저장 | 계획 |
+| 409 | `CONFLICT` | 같은 세션 · 순번의 중복 저장, 기록이 있는 교구 삭제 | 계획 |
 | 410 | `SHARE_EXPIRED` | 만료된 공유 링크 | 계획 |
 | 429 | `RATE_LIMITED` | 생성 한도 초과 | 계획 |
 | 502 | `LLM_UPSTREAM_ERROR` | 게이트웨이 실패 (`LLMRequestError`) | 계획 |
@@ -228,6 +228,8 @@
 
 > 아래는 모두 **미구현 초안**입니다. 모든 항목은 인증이 필요하며(공유 리포트 조회 제외), 다른 보호자의 자원은 `404`로 응답합니다.
 
+교구의 생성 · 수정 · 삭제는 DB에서 [백엔드만 가능](database.md#5-권한과-rls)합니다. 아래 API가 `service_role`로 쓰며, RLS를 우회하므로 소유자 확인을 직접 해야 합니다. 기본 교구는 이 API로 바꿀 수 없습니다.
+
 | Method | Path | 설명 | 주요 오류 | 가드레일 |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/children` | 아동 등록 | 403, 422 | 동의 확인 |
@@ -236,6 +238,8 @@
 | GET | `/api/v1/toys` | 교구 목록 (`template_type`, `difficulty` 필터) | 422 | |
 | POST | `/api/v1/toys/generate` | 맞춤 교구 생성 | 403, 429, 502, 503 | 마스킹, 치환, 비진단, 교구 검증 |
 | POST | `/api/v1/toys` | 맞춤 교구 저장 | 422 | 교구 검증 |
+| PUT | `/api/v1/toys/{toy_id}` | 맞춤 교구 수정 | 404, 422 | 소유자 확인, 교구 검증 |
+| DELETE | `/api/v1/toys/{toy_id}` | 맞춤 교구 삭제 | 404, 409 | 소유자 확인 |
 | POST | `/api/v1/sessions/touch-logs` | 터치 로그 저장 | 403, 404, 409, 422 | 동의 확인 |
 | POST | `/api/v1/hints` | 힌트 생성 | 429, 502, 503 | 마스킹, 치환, 비진단 |
 | POST | `/api/v1/reports` | 보호자 리포트 생성 | 403, 429, 502, 503 | 동의 확인, 마스킹, 비진단 |
@@ -283,7 +287,7 @@
 { "child_id": "<uuid>", "template_type": "matching", "difficulty": 1, "topic": "탈것" }
 ```
 
-`200` → [`/toys/validate`](#32-post-apiv1toysvalidate)의 응답과 같은 형식. 저장은 `POST /api/v1/toys`에 `config`를 보냅니다(`201`, 목록 항목 형식).
+`200` → [`/toys/validate`](#32-post-apiv1toysvalidate)의 응답과 같은 형식. 저장은 `POST /api/v1/toys`에 `config`를 보냅니다(`201`, 목록 항목 형식). 수정(`PUT`)도 같은 본문을 보내며 `200`으로 응답합니다.
 
 **`POST /api/v1/sessions/touch-logs`** — 요청은 [검증 API](#34-post-apiv1sessionstouch-logsvalidate)와 같음
 
