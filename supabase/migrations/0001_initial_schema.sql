@@ -168,11 +168,14 @@ FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.guardians,
     public.children,
-    public.toys,
     public.play_sessions,
     public.touch_logs,
     public.parent_reports
 TO authenticated;
+
+-- 교구는 읽기만 허용합니다. 생성 · 수정 · 삭제는 구조와 금지어를 검증하는
+-- 백엔드가 service_role로 처리합니다.
+GRANT SELECT ON public.toys TO authenticated;
 
 GRANT ALL ON
     public.guardians,
@@ -209,23 +212,12 @@ CREATE POLICY children_own ON public.children
     USING (guardian_id = (SELECT auth.uid()))
     WITH CHECK (guardian_id = (SELECT auth.uid()));
 
--- 기본 교구는 모든 로그인 사용자가 읽고, 맞춤 교구는 만든 사람만 다룹니다.
+-- 기본 교구는 모든 로그인 사용자가 읽고, 맞춤 교구는 만든 사람만 읽습니다.
+-- 쓰기 정책은 두지 않습니다. service_role은 RLS를 우회하므로 백엔드가
+-- created_by와 로그인한 보호자가 같은지 직접 확인해야 합니다.
 CREATE POLICY toys_select ON public.toys
     FOR SELECT TO authenticated
     USING (is_custom = false OR created_by = (SELECT auth.uid()));
-
-CREATE POLICY toys_insert_own ON public.toys
-    FOR INSERT TO authenticated
-    WITH CHECK (is_custom = true AND created_by = (SELECT auth.uid()));
-
-CREATE POLICY toys_update_own ON public.toys
-    FOR UPDATE TO authenticated
-    USING (is_custom = true AND created_by = (SELECT auth.uid()))
-    WITH CHECK (is_custom = true AND created_by = (SELECT auth.uid()));
-
-CREATE POLICY toys_delete_own ON public.toys
-    FOR DELETE TO authenticated
-    USING (is_custom = true AND created_by = (SELECT auth.uid()));
 
 CREATE POLICY play_sessions_own ON public.play_sessions
     FOR ALL TO authenticated
