@@ -35,7 +35,7 @@
 | 테이블 | 핵심 필드 | 접근 |
 | --- | --- | --- |
 | `guardians` | `id` (= `auth.users.id`) | 본인 |
-| `children` | `consent_guardian_at`, `consent_sensitive_at`, `consent_version`, `sensory_friendly_mode` | 보호자 본인 |
+| `children` | `consent_guardian_at`, `consent_sensitive_at`, `consent_version`, `sensory_friendly_mode` | 조회 · 삭제: 보호자 본인. 등록 · 수정: `service_role` |
 | `toys` | `template_type`, `difficulty`, `config_json`, `is_custom`, `created_by` | 읽기: 기본 교구는 전체, 맞춤 교구는 생성자. 쓰기: `service_role` |
 | `play_sessions` | `sound_env_mode` | 보호자 본인 |
 | `touch_logs` | 미세 반응 6대 지표, `is_correct` | 보호자 본인 |
@@ -56,6 +56,7 @@
 | 3 | 보호자 탈퇴 시 맞춤 교구와 로그의 삭제 순서 | `touch_logs.toy_id` 검사를 트랜잭션 끝으로 지연 |
 | 4 | 컬럼과 `config_json`의 템플릿 · 난이도 불일치 | `CHECK` 제약으로 거부 |
 | 5 | 로그인 사용자가 교구를 직접 생성 · 수정 · 삭제 | 권한이 없어 거부. 백엔드 검증을 거쳐 `service_role`로 처리 |
+| 6 | 로그인 사용자가 아동을 직접 등록 · 수정 | 권한이 없어 거부. 백엔드가 동의를 검증하고 `service_role`로 처리 |
 
 ## 4. 인프라 및 환경 설정 변경
 
@@ -95,4 +96,4 @@
 
 - `children`의 동의 시각 2개는 모두 `NOT NULL`이다. 백엔드 유틸리티는 만 14세 이상에게 법정대리인 동의를 요구하지 않으므로, 14세 이상을 받게 되면 새 마이그레이션이 필요하다.
 - 기본 권한 설정에 의존하지 않도록 `REVOKE` 후 `GRANT`한다. `media_cache`, `knowledge_chunks`는 정책 없이 RLS를 켜 서버 전용으로 했다.
-- 교구 쓰기는 백엔드만 하도록 `authenticated`에는 `SELECT`만 부여했다. 직접 저장하면 금지어 · 구조 검증을 건너뛰기 때문이다. 백엔드는 `service_role`로 쓰기 전에 소유자를 확인해야 한다.
+- 검증을 건너뛰지 못하도록 `authenticated`에는 `toys`의 `SELECT`, `children`의 `SELECT` · `DELETE`만 부여했다. 백엔드는 `service_role`로 쓰기 전에 소유자를 확인해야 한다.

@@ -167,11 +167,14 @@ FROM anon, authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.guardians,
-    public.children,
     public.play_sessions,
     public.touch_logs,
     public.parent_reports
 TO authenticated;
+
+-- 아동의 등록 · 수정은 동의를 검증하는 백엔드가 service_role로 처리합니다.
+-- 삭제는 보호자가 직접 할 수 있습니다.
+GRANT SELECT, DELETE ON public.children TO authenticated;
 
 -- 교구는 읽기만 허용합니다. 생성 · 수정 · 삭제는 구조와 금지어를 검증하는
 -- 백엔드가 service_role로 처리합니다.
@@ -207,10 +210,15 @@ CREATE POLICY guardians_own ON public.guardians
     USING (id = (SELECT auth.uid()))
     WITH CHECK (id = (SELECT auth.uid()));
 
-CREATE POLICY children_own ON public.children
-    FOR ALL TO authenticated
-    USING (guardian_id = (SELECT auth.uid()))
-    WITH CHECK (guardian_id = (SELECT auth.uid()));
+-- 등록 · 수정 정책은 두지 않습니다. 백엔드가 guardian_id와 로그인한 보호자가
+-- 같은지, 동의가 유효한지 직접 확인해야 합니다.
+CREATE POLICY children_select_own ON public.children
+    FOR SELECT TO authenticated
+    USING (guardian_id = (SELECT auth.uid()));
+
+CREATE POLICY children_delete_own ON public.children
+    FOR DELETE TO authenticated
+    USING (guardian_id = (SELECT auth.uid()));
 
 -- 기본 교구는 모든 로그인 사용자가 읽고, 맞춤 교구는 만든 사람만 읽습니다.
 -- 쓰기 정책은 두지 않습니다. service_role은 RLS를 우회하므로 백엔드가
