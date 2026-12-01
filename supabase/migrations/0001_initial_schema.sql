@@ -168,9 +168,12 @@ FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.guardians,
     public.play_sessions,
-    public.touch_logs,
-    public.parent_reports
+    public.touch_logs
 TO authenticated;
+
+-- 리포트는 읽기만 허용합니다. 생성 · 수정 · 삭제와 공유 설정은 본문의 비진단
+-- 원칙을 확인하는 백엔드가 service_role로 처리합니다.
+GRANT SELECT ON public.parent_reports TO authenticated;
 
 -- 아동의 등록 · 수정은 동의를 검증하는 백엔드가 service_role로 처리합니다.
 -- 삭제는 보호자가 직접 할 수 있습니다.
@@ -267,15 +270,10 @@ CREATE POLICY touch_logs_own ON public.touch_logs
         )
     );
 
-CREATE POLICY parent_reports_own ON public.parent_reports
-    FOR ALL TO authenticated
+-- 쓰기 정책은 두지 않습니다. 백엔드가 아동의 소유자를 직접 확인해야 합니다.
+CREATE POLICY parent_reports_select_own ON public.parent_reports
+    FOR SELECT TO authenticated
     USING (
-        EXISTS (
-            SELECT 1 FROM public.children c
-            WHERE c.id = parent_reports.child_id AND c.guardian_id = (SELECT auth.uid())
-        )
-    )
-    WITH CHECK (
         EXISTS (
             SELECT 1 FROM public.children c
             WHERE c.id = parent_reports.child_id AND c.guardian_id = (SELECT auth.uid())

@@ -39,7 +39,7 @@
 | `toys` | `template_type`, `difficulty`, `config_json`, `is_custom`, `created_by` | 읽기: 기본 교구는 전체, 맞춤 교구는 생성자. 쓰기: `service_role` |
 | `play_sessions` | `sound_env_mode` | 보호자 본인 |
 | `touch_logs` | 미세 반응 6대 지표, `is_correct` | 보호자 본인 |
-| `parent_reports` | `share_token`, `share_expires_at` | 보호자 본인 |
+| `parent_reports` | `share_token`, `share_expires_at` | 조회: 보호자 본인. 쓰기: `service_role` |
 | `media_cache` | `cache_key`, `storage_path` | `service_role` |
 | `knowledge_chunks` | `embedding vector(1536)` | `service_role` |
 
@@ -57,6 +57,7 @@
 | 4 | 컬럼과 `config_json`의 템플릿 · 난이도 불일치 | `CHECK` 제약으로 거부 |
 | 5 | 로그인 사용자가 교구를 직접 생성 · 수정 · 삭제 | 권한이 없어 거부. 백엔드 검증을 거쳐 `service_role`로 처리 |
 | 6 | 로그인 사용자가 아동을 직접 등록 · 수정 | 권한이 없어 거부. 백엔드가 동의를 검증하고 `service_role`로 처리 |
+| 7 | 로그인 사용자가 리포트를 직접 생성 · 수정 · 삭제 · 공유 | 권한이 없어 거부. 백엔드가 비진단 원칙을 확인하고 `service_role`로 처리 |
 
 ## 4. 인프라 및 환경 설정 변경
 
@@ -87,7 +88,7 @@
 ### 정상 동작 판정 기준
 
 - [x] PGlite 0.6.1(PostgreSQL 19)에서 마이그레이션과 시드가 오류 없이 적용된다
-- [x] RLS · 권한 · 제약 조건 · 연쇄 삭제 검사 88건 통과
+- [x] RLS · 권한 · 제약 조건 · 연쇄 삭제 검사 115건 통과
 - [x] 테이블 8개 모두 RLS 활성
 - [x] 시드 5건이 002 브랜치의 Pydantic 스키마를 값 변경 없이 통과한다
 - [ ] 실제 Supabase 프로젝트 적용 (미실행)
@@ -96,4 +97,4 @@
 
 - `children`의 동의 시각 2개는 모두 `NOT NULL`이다. 백엔드 유틸리티는 만 14세 이상에게 법정대리인 동의를 요구하지 않으므로, 14세 이상을 받게 되면 새 마이그레이션이 필요하다.
 - 기본 권한 설정에 의존하지 않도록 `REVOKE` 후 `GRANT`한다. `media_cache`, `knowledge_chunks`는 정책 없이 RLS를 켜 서버 전용으로 했다.
-- 검증을 건너뛰지 못하도록 `authenticated`에는 `toys`의 `SELECT`, `children`의 `SELECT` · `DELETE`만 부여했다. 백엔드는 `service_role`로 쓰기 전에 소유자를 확인해야 한다.
+- 검증을 건너뛰지 못하도록 `authenticated`에는 `toys`와 `parent_reports`의 `SELECT`, `children`의 `SELECT` · `DELETE`만 부여했다. 백엔드는 `service_role`로 쓰기 전에 소유자를 확인해야 한다.
