@@ -29,20 +29,28 @@
 ### Key Commands
 
 ```bash
+# 백엔드 명령은 backend/ 폴더에서 실행합니다. (Python 3.11 이상)
+# 프론트엔드 명령은 아직 확정하지 않았습니다.
+
 # Install
-<!-- 예: pnpm install -->
+python -m pip install -e ".[dev]"                 # 백엔드
+<!-- 프론트엔드 미확정 (예: pnpm install) -->
 
 # Dev
-<!-- 예: pnpm dev -->
+python -m uvicorn app.main:app --reload           # 백엔드
+<!-- 프론트엔드 미확정 (예: pnpm dev) -->
 
 # Build
-<!-- 예: pnpm build -->
+# 백엔드: 별도 빌드 단계 없음
+<!-- 프론트엔드 미확정 (예: pnpm build) -->
 
 # Test
-<!-- 예: pnpm test / pytest -->
+python -m pytest -v                               # 백엔드
+<!-- 프론트엔드 미확정 (예: pnpm test) -->
 
 # Lint
-<!-- 예: pnpm lint / ruff check . -->
+# 백엔드: 린터 미설정
+<!-- 프론트엔드 미확정 (예: pnpm lint) -->
 ```
 
 ---
