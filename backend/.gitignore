@@ -1,0 +1,2 @@
+# 편집 가능 설치(pip install -e) 산출물
+*.egg-info/
