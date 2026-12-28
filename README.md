@@ -40,7 +40,8 @@ Vercel에서 저장소를 연결하면 `main`에 올릴 때마다 배포됩니�
 | 화면 | 비움 | 루트 `vercel.json`이 `frontend/`를 올립니다 |
 | API | `backend` | 환경 변수 `APP_ENV=production`, `ALLOWED_ORIGINS=<화면 주소>` |
 
-API를 배포한 뒤에는 `frontend/config.js`의 `apiBase`를 API 주소로 바꿉니다.
+API 주소가 바뀌면 `frontend/config.js`를, 화면 주소가 바뀌면 `backend/vercel.json`의 `ALLOWED_ORIGINS`를 고칩니다.
+비밀 값은 `vercel.json`에 적지 않고 Vercel 대시보드의 환경 변수에 넣습니다.
 배포한 주소는 누구나 접속할 수 있으므로 실제 아동 정보를 넣지 않습니다.
 
 ## 폴더 구조
