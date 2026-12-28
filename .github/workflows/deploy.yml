@@ -1,0 +1,64 @@
+name: 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_CLI: vercel@69.10.0
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    # 수동 실행도 main에서만 배포합니다.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      MG_API_BASE: ${{ vars.MG_API_BASE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 설정 확인
+        run: |
+          if [[ ! "$MG_API_BASE" =~ ^https://[^/]+$ ]]; then
+            echo "::error::저장소 변수 MG_API_BASE에 https:// 주소를 끝의 / 없이 넣어 주세요"
+            exit 1
+          fi
+      - run: npm install --global "$VERCEL_CLI"
+
+      - name: API 배포
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_API }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: API 상태 확인
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$MG_API_BASE/health"
+
+      - name: 화면의 API 주소 설정
+        run: |
+          node -e 'require("fs").writeFileSync("prototype/nexuslab/config.js", "window.MG_CONFIG = " + JSON.stringify({ apiBase: process.env.MG_API_BASE }) + ";\n")'
+      - name: 화면 배포
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}
+        run: |
+          rm -r .vercel
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

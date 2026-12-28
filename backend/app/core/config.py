@@ -12,6 +12,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "test", "staging", "production"]
 
+# 로컬에서 프로토타입 화면을 띄우는 주소
+LOCAL_ORIGINS = ["http://127.0.0.1:5500", "http://localhost:5500"]
+
 # 실행 위치와 관계없이 backend/.env 를 읽습니다. 파일이 없으면 건너뜁니다.
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
@@ -27,6 +30,8 @@ class Settings(BaseSettings):
     )
 
     app_env: AppEnv = "local"
+    # local이 아닐 때 브라우저 요청을 허용할 화면 주소. 쉼표로 구분합니다.
+    allowed_origins: str = ""
 
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")
@@ -36,6 +41,14 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_anon_key: SecretStr = SecretStr("")
     supabase_service_role_key: SecretStr = SecretStr("")
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """local은 로컬 화면 주소만, 그 외에는 ALLOWED_ORIGINS에 적은 주소만 허용합니다."""
+        if self.app_env == "local":
+            return LOCAL_ORIGINS
+        origins = (origin.strip().rstrip("/") for origin in self.allowed_origins.split(","))
+        return [origin for origin in origins if origin and origin != "*"]
 
     @property
     def is_production(self) -> bool:

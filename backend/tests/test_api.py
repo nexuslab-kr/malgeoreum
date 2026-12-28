@@ -3,6 +3,7 @@ import samples
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
+from app.main import create_app
 
 
 def test_health(client: TestClient) -> None:
@@ -10,6 +11,25 @@ def test_health(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "app_env": "test", "llm_mode": "dry_run"}
+
+
+@pytest.mark.parametrize(
+    ("app_env", "allowed", "origin", "expected"),
+    [
+        ("local", "", "http://127.0.0.1:5500", True),
+        ("local", "https://web.example", "https://web.example", False),
+        ("production", "https://web.example/, ", "https://web.example", True),
+        ("production", "https://web.example", "https://other.example", False),
+        ("production", "", "http://127.0.0.1:5500", False),
+        ("production", "*", "https://other.example", False),
+    ],
+)
+def test_cors(app_env: str, allowed: str, origin: str, expected: bool) -> None:
+    settings = Settings(_env_file=None, app_env=app_env, allowed_origins=allowed)
+
+    response = TestClient(create_app(settings)).get("/health", headers={"Origin": origin})
+
+    assert (response.headers.get("access-control-allow-origin") == origin) is expected
 
 
 def test_settings_default_without_env() -> None:

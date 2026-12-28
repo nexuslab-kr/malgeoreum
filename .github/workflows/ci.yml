@@ -1,0 +1,33 @@
+name: 테스트
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 백엔드 테스트
+        working-directory: backend
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest -v
+      - name: 화면 스크립트 문법 확인
+        run: |
+          node --check prototype/nexuslab/config.js
+          node --check prototype/nexuslab/api-bridge.js
+          node --check prototype/nexuslab/nexus-lab.js
