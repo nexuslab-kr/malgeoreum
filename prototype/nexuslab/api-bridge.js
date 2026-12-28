@@ -139,12 +139,16 @@
       : detail.loc.indexOf("instruction") >= 0 ? "설명"
       : "낱말 · 분류 이름";
     if (detail.type === "string_too_long") return field + "이(가) 너무 길어요.";
-    return field + ": " + detail.msg.replace(/^Value error, /, "");
+    // 서버 메시지에는 금지어가 그대로 들어 있어 화면에 옮기지 않습니다.
+    if (detail.msg.indexOf("비진단 원칙") >= 0) {
+      return field + "에 사용할 수 없는 표현이 있어요. 아이의 상태를 평가하거나 의료를 뜻하는 말은 빼 주세요.";
+    }
+    return field + "을(를) 다시 확인해 주세요.";
   }
 
   var saving = false;
 
-  // 결과: { ok, toy, errors }. 서버가 없으면 원본을 그대로 저장합니다.
+  // 결과: { ok, toy, errors }. 검증하지 못하면 저장하지 않습니다.
   function validateToy(toy) {
     if (saving) return Promise.resolve({ ok: false, errors: ["저장하는 중이에요."] });
     saving = true;
@@ -199,10 +203,94 @@
         };
       })
       .catch(function () {
-        notify("서버에 연결할 수 없어 검증 없이 저장했어요.");
-        return { ok: true, toy: toy };
+        return { ok: false, errors: ["서버에 연결할 수 없어 저장하지 않았어요. 연결한 뒤 다시 눌러 주세요."] };
       })
       .finally(function () { saving = false; });
+  }
+
+  // ----- 보호자 동의 ---------------------------------------------------------
+
+  var CONSENT_VERSION = "v1";
+  var consentButton, consentDialog;
+
+  function consentKey() {
+    return "mg.consent." + accountKey();
+  }
+
+  function hasConsent() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(consentKey()));
+      return Boolean(saved && saved.version === CONSENT_VERSION && saved.guardianAt && saved.sensitiveAt);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function updateConsentButton() {
+    if (!consentButton) return;
+    // 다른 화면의 글자를 가리지 않도록 놀이 화면에서만 보여 줍니다.
+    consentButton.hidden = accountKey() === "guest" || location.hash.indexOf("#/play/") !== 0;
+    consentButton.textContent = hasConsent() ? "기록 확인 동의함" : "기록 확인 동의 필요";
+  }
+
+  function openConsent() {
+    var boxes = consentDialog.querySelectorAll("input");
+    var agreed = hasConsent();
+    boxes[0].checked = agreed;
+    boxes[1].checked = agreed;
+    consentDialog.showModal();
+  }
+
+  // 두 항목을 모두 체크해야 동의로 저장합니다. 하나라도 해제하면 철회합니다.
+  function saveConsent() {
+    var boxes = consentDialog.querySelectorAll("input");
+    try {
+      if (boxes[0].checked && boxes[1].checked) {
+        var now = new Date().toISOString();
+        localStorage.setItem(consentKey(), JSON.stringify({
+          version: CONSENT_VERSION, guardianAt: now, sensitiveAt: now,
+        }));
+      } else {
+        localStorage.removeItem(consentKey());
+      }
+    } catch (error) {
+      notify("동의 상태를 저장할 수 없어 기록을 보내지 않아요.");
+    }
+    consentDialog.close();
+    updateConsentButton();
+  }
+
+  function createConsent() {
+    consentButton = document.createElement("button");
+    consentButton.type = "button";
+    consentButton.style.cssText =
+      "position:fixed;left:12px;bottom:12px;z-index:9999;padding:6px 12px;border:1px solid #ccc;" +
+      "border-radius:6px;background:#fff;color:#222;font-size:12px;cursor:pointer;";
+    consentButton.addEventListener("click", openConsent);
+
+    consentDialog = document.createElement("dialog");
+    consentDialog.style.cssText =
+      "margin:auto;width:min(440px,90vw);padding:24px;border:0;border-radius:12px;" +
+      "font-size:14px;line-height:1.6;word-break:keep-all;";
+    consentDialog.innerHTML =
+      '<h2 style="margin:0 0 8px;font-size:18px">놀이 기록 확인 동의</h2>' +
+      "<p>놀이를 마치면 반응 시간, 오답, 힌트 사용 기록을 이 컴퓨터의 말걸음 서버로 보내 형식을 확인해요. " +
+      "이름과 생년월일은 보내지 않고, 서버에 저장하지 않아요. 동의하지 않아도 놀이와 리포트는 쓸 수 있어요.</p>" +
+      '<label style="display:flex;gap:8px;margin-top:14px"><input type="checkbox">' +
+      "<span>[필수] 아이의 법정대리인이며 아동 정보 처리에 동의합니다.</span></label>" +
+      '<label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox">' +
+      "<span>[필수] 발달 관련 놀이 기록(민감정보) 처리에 동의합니다.</span></label>" +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">' +
+      '<button type="button" class="btn btn--outline">닫기</button>' +
+      '<button type="button" class="btn btn--primary">저장</button></div>';
+    var buttons = consentDialog.querySelectorAll("button");
+    buttons[0].addEventListener("click", function () { consentDialog.close(); });
+    buttons[1].addEventListener("click", saveConsent);
+
+    document.body.appendChild(consentButton);
+    document.body.appendChild(consentDialog);
+    window.addEventListener("hashchange", updateConsentButton);
+    updateConsentButton();
   }
 
   // ----- 놀이 터치 기록 ------------------------------------------------------
@@ -254,6 +342,10 @@
     if (!play) return;
     var done = play;
     play = null;
+    if (!hasConsent()) {
+      notify("동의하지 않아 터치 기록을 서버로 보내지 않았어요.");
+      return;
+    }
     var account = accountKey();
     var toyUuid = uuidFor("toy." + account + "." + toyId);
     var logs = Object.keys(done.steps).map(function (key) {
@@ -292,6 +384,7 @@
   window.MgApi = { validateToy: validateToy, start: start, hint: hint, tap: tap, finish: finish };
 
   function init() {
+    createConsent();
     checkHealth();
     setInterval(checkHealth, 15000);
   }
