@@ -28,6 +28,6 @@ jobs:
           python -m pytest -v
       - name: 화면 스크립트 문법 확인
         run: |
-          node --check prototype/nexuslab/config.js
-          node --check prototype/nexuslab/api-bridge.js
-          node --check prototype/nexuslab/nexus-lab.js
+          node --check frontend/config.js
+          node --check frontend/api-bridge.js
+          node --check frontend/app.js

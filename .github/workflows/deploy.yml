@@ -1,8 +1,7 @@
 name: 배포
 
+# 평소 배포는 Vercel의 GitHub 연동이 합니다. 이 워크플로는 직접 실행할 때만 씁니다.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -53,7 +52,7 @@ jobs:
 
       - name: 화면의 API 주소 설정
         run: |
-          node -e 'require("fs").writeFileSync("prototype/nexuslab/config.js", "window.MG_CONFIG = " + JSON.stringify({ apiBase: process.env.MG_API_BASE }) + ";\n")'
+          node -e 'require("fs").writeFileSync("frontend/config.js", "window.MG_CONFIG = " + JSON.stringify({ apiBase: process.env.MG_API_BASE }) + ";\n")'
       - name: 화면 배포
         env:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_WEB }}

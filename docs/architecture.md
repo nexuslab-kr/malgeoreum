@@ -45,8 +45,8 @@ flowchart LR
 | DB 스키마, RLS, 기본 교구 시드 | 작성 (`supabase/`). 실제 프로젝트 적용 전 |
 | 인증 · 인가, 데이터 저장 | 미구현 |
 | Storage 캐싱, RAG, 보호자 리포트 | 미구현 |
-| `frontend/` | 미구현. 화면 시안은 [`prototype/`](../prototype/README.md) |
-| 프로토타입 ↔ 백엔드 | 검증 API 연동 (`prototype/nexuslab/api-bridge.js`) |
+| `frontend/` | 빌드된 화면 ([설명](../frontend/README.md)). Next.js 전환은 미구현 |
+| 화면 ↔ 백엔드 | 검증 API 연동 (`frontend/api-bridge.js`) |
 | 시험 배포 | 설정 작성 (`.github/workflows/`, Vercel 서울 지역). 첫 배포 전 |
 
 ## 3. 백엔드 계층

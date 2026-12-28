@@ -132,4 +132,4 @@ node --check prototype/nexuslab/config.js
 
 ## 7. 구현 메모 (Implementation Notes)
 
--
+- 2026-12-28: `prototype/nexuslab/`을 `frontend/`로 옮기고 배포를 Vercel GitHub 연동으로 바꿨습니다. 위 본문의 옛 경로와 CLI 배포 방식은 당시 계획입니다. GitHub 배포 워크플로는 수동 실행 전용입니다.

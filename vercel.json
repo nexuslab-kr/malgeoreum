@@ -1,12 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/nexus-lab.html"
-    }
-  ],
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "frontend",
   "headers": [
     {
       "source": "/(.*)",
