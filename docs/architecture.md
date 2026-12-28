@@ -46,6 +46,7 @@ flowchart LR
 | 인증 · 인가, 데이터 저장 | 미구현 |
 | Storage 캐싱, RAG, 보호자 리포트 | 미구현 |
 | `frontend/` | 미구현. 화면 시안은 [`prototype/`](../prototype/README.md) |
+| 프로토타입 ↔ 백엔드 | 검증 API 연동 (`prototype/nexuslab/api-bridge.js`), 로컬 전용 |
 
 ## 3. 백엔드 계층
 
