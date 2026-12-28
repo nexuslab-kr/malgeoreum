@@ -8,7 +8,7 @@
 - 형식: JSON (UTF-8)
 - 버전 접두사: `/api/v1` (`/health`는 예외)
 - 자동 문서: 서버 실행 후 `/docs`
-- CORS: `APP_ENV=local`에서만 `http://127.0.0.1:5500`, `http://localhost:5500` 허용
+- CORS: `APP_ENV=local`은 `http://127.0.0.1:5500`, `http://localhost:5500`만 허용. 그 외 환경은 `ALLOWED_ORIGINS`의 주소만 허용
 
 ---
 

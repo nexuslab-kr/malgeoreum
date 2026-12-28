@@ -33,6 +33,8 @@ python -m http.server 5500 --bind 127.0.0.1 --directory prototype/nexuslab
 | --- | --- |
 | `nexuslab/nexus-lab.html` | 진입 파일 |
 | `nexuslab/api-bridge.js` | 백엔드 연결 스크립트 |
+| `nexuslab/config.js` | 백엔드 주소 (배포 때 덮어씀) |
+| `nexuslab/vercel.json` | Vercel 배포 설정 |
 | `nexuslab/nexus-lab.js` | React와 앱 코드를 압축한 **빌드 결과물** (화면 · 교구 로직 포함) |
 | `nexuslab/nexus-lab.css` | 기본 스타일 |
 | `nexuslab/nexus-lab-modern.css` | 기본 스타일을 덮어쓰는 추가 스타일 |

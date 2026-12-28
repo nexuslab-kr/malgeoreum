@@ -4,8 +4,12 @@
 (function () {
   "use strict";
 
-  var BASE = "http://127.0.0.1:8000";
-  var TIMEOUT_MS = 4000;
+  var BASE = (window.MG_CONFIG && window.MG_CONFIG.apiBase) || "http://127.0.0.1:8000";
+  var IS_LOCAL = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE);
+  var SERVER_NAME = IS_LOCAL ? "이 컴퓨터의 말걸음 서버" : "서울에 있는 Vercel 서버";
+  // 배포 서버는 첫 호출이 느릴 수 있습니다.
+  var TIMEOUT_MS = 10000;
+  var HEALTH_INTERVAL_MS = 60000;
   var HESITATION_MS = 3000;
 
   // ----- 화면 알림 -----------------------------------------------------------
@@ -210,7 +214,7 @@
 
   // ----- 보호자 동의 ---------------------------------------------------------
 
-  var CONSENT_VERSION = "v1";
+  var CONSENT_VERSION = "v2";
   var consentButton, consentDialog;
 
   function consentKey() {
@@ -274,7 +278,7 @@
       "font-size:14px;line-height:1.6;word-break:keep-all;";
     consentDialog.innerHTML =
       '<h2 style="margin:0 0 8px;font-size:18px">놀이 기록 확인 동의</h2>' +
-      "<p>놀이를 마치면 반응 시간, 오답, 힌트 사용 기록을 이 컴퓨터의 말걸음 서버로 보내 형식을 확인해요. " +
+      "<p>놀이를 마치면 반응 시간, 오답, 힌트 사용 기록을 " + SERVER_NAME + "로 보내 형식을 확인해요. " +
       "이름과 생년월일은 보내지 않고, 서버에 저장하지 않아요. 동의하지 않아도 놀이와 리포트는 쓸 수 있어요.</p>" +
       '<label style="display:flex;gap:8px;margin-top:14px"><input type="checkbox">' +
       "<span>[필수] 아이의 법정대리인이며 아동 정보 처리에 동의합니다.</span></label>" +
@@ -385,8 +389,12 @@
 
   function init() {
     createConsent();
+    function checkIfVisible() {
+      if (!document.hidden) checkHealth();
+    }
     checkHealth();
-    setInterval(checkHealth, 15000);
+    setInterval(checkIfVisible, HEALTH_INTERVAL_MS);
+    document.addEventListener("visibilitychange", checkIfVisible);
   }
   if (document.body) init();
   else document.addEventListener("DOMContentLoaded", init);
