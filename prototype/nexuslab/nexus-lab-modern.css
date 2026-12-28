@@ -643,3 +643,10 @@ textarea:focus {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 교구 카드: 구분선과 글자 사이 여백 */
+.toy-card__foot { margin: 0 24px; padding: 16px 0 22px; }
+
+/* AI 가이드의 자주 묻는 질문: 카드 안쪽 여백과 카드 간격 */
+.faq__list { display: flex; flex-direction: column; gap: 10px; }
+.faq__item { padding: 16px 18px; line-height: 1.5; word-break: keep-all; }
